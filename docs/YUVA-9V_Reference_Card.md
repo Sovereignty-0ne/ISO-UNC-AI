@@ -1,148 +1,105 @@
 # YUVA-9V REFERENCE CARD
-## Print, Fold, Carry
+## Design-intake summary — NOT FOR CONSTRUCTION OR OPERATION
 
-**Format:** Print double-sided, fold in half  
-**Size:** A6 (105mm × 148mm) or 4×6 inch index card
+**Document status:** PROPOSED CONCEPT · NOT BUILT · NOT TESTED · NOT CERTIFIED  
+**Revision:** 1.1-draft  
+**Source baseline:** YUVA-9V Rev 1.0 owner-supplied material dated 2026-02-05  
+**Authoritative limitation:** [YUVA-9V assurance boundary](safety/YUVA-9V-ASSURANCE-BOUNDARY.md)
 
----
-
-## SIDE A – TECHNICAL REFERENCE
-
-```
-╔══════════════════════════════════════════════════════════════╗
-║                      YUVA-9V REFERENCE                       ║
-║              Hardware AI Kill Switch (Rev 1.0)               ║
-╠══════════════════════════════════════════════════════════════╣
-║ STRUCTURE                                                    ║
-║  └─ README; hw/schem/bom; safety/FMEA; ops; legal; audit     ║
-╠══════════════════════════════════════════════════════════════╣
-║ HARDWARE FLOW                                                ║
-║  12V → 9V Pulse → Dead-Man → Seal → Opto-Latch → Contactor  ║
-╠══════════════════════════════════════════════════════════════╣
-║ BILL OF MATERIALS (Key Components)                          ║
-║  IRM-20 (Mean Well)    │ 12V isolated power supply           ║
-║  LM2596 (TI)           │ 9V pulse generation                 ║
-║  HCPL-817 (Broadcom)   │ Opto-isolated kill latch            ║
-║  G9TA-RZ02 (Omron)     │ 40A power contactor                 ║
-║  74HC14 (Nexperia)     │ SR latch logic                      ║
-║  1MΩ (Yageo)           │ Pull-up resistors (fail-safe)       ║
-║  100nF (TDK)           │ Bypass capacitors (noise filter)    ║
-║  D2HW-C203M (Omron)    │ Dead-man switch (force + motion)    ║
-║  3M 7380               │ Tamper-evident security seal        ║
-║  SM2-20064SA (Soberton)│ Electret microphone (voice log)     ║
-║  Grayhill 120-8440     │ Dual-key time-delayed reset switch  ║
-╠══════════════════════════════════════════════════════════════╣
-║ FAIL-SAFE MODES (All Failures → Power Off)                  ║
-║  Dead-man released   → Pulse stops    → Kill                 ║
-║  Seal broken         → Switch opens   → Kill                 ║
-║  Optocoupler dark    → Latch trips    → Kill                 ║
-║  Component failure   → Circuit opens  → Kill                 ║
-║  Software attack     → NO PATH EXISTS → Impossible           ║
-╚══════════════════════════════════════════════════════════════╝
-```
+> **SAFETY NOTICE — DO NOT USE THIS CARD TO BUILD, WIRE, INSTALL, RESET, OR ENERGIZE EQUIPMENT.**
+>
+> This is a requirements-intake reference only. The listed parts, circuit sequence, ratings, timing, force thresholds, reset ritual, failure behavior, and performance values have not been validated. Electrical design and any future prototype require qualified engineering, a documented hazard analysis, controlled laboratory testing, and independent functional-safety review. This document is not an installation, maintenance, emergency-response, or operating procedure.
 
 ---
 
-## SIDE B – OPERATIONAL REFERENCE
+## SIDE A — CONCEPTUAL DESIGN REFERENCE
 
-```
-╔══════════════════════════════════════════════════════════════╗
-║                  YUVA-9V OPERATIONS CARD                     ║
-╠══════════════════════════════════════════════════════════════╣
-║ SAFETY METRICS                                               ║
-║  Unsafe Failure Rate (HW):  1.3×10⁻⁸ /hour                   ║
-║  Unsafe Failure Rate (Human): 3.6×10⁻⁶ /hour                 ║
-║  Combined MTBF:  ~31,600 hours (~3.6 years)                  ║
-║  Safety Integrity Level: SIL 2 (estimated, IEC 61508)        ║
-╠══════════════════════════════════════════════════════════════╣
-║ RESET RITUAL (Power Restoration)                            ║
-║  1. Three (3) people required (designated custodians)        ║
-║  2. Key turns: 90 seconds apart (mechanically enforced)      ║
-║  3. Dead-man: ≥18N force + continuous motion                 ║
-║  4. Seal: Must be broken; fragments photographed/logged      ║
-║  5. Dark period: 30 minutes minimum (timer lockout)          ║
-║  6. Voice: Read statement aloud (recorded)                   ║
-║  7. Tag: Crimp copper tag (permanent, non-erasable log)      ║
-╠══════════════════════════════════════════════════════════════╣
-║ LEGAL CONSTRAINTS                                            ║
-║  ✓ Power restoration ONLY with:                              ║
-║    - Three human custodians physically present               ║
-║    - Tamper seal destroyed (creates evidence)                ║
-║    - Dead-man switch continuously held                       ║
-║  ✗ NO software, firmware, network, or credential can:        ║
-║    - Override a kill event                                   ║
-║    - Restore power without physical ritual                   ║
-║    - Erase or hide evidence of tampering                     ║
-║  ⚠ All artifacts permanent: seals, tags, recordings, photos  ║
-╠══════════════════════════════════════════════════════════════╣
-║ EMERGENCY KILL (Instant Shutdown)                           ║
-║  → Release dead-man switch                                   ║
-║  → Break tamper seal                                         ║
-║  → Cut upstream mains power                                  ║
-║  → AI watchdog signals "go dark"                             ║
-╠══════════════════════════════════════════════════════════════╣
-║ COMPLIANCE                                                   ║
-║  UNC-AI-2026 Optional Protocol III                           ║
-║  NIST SP 800-53 PE-10 (Emergency Shutoff)                    ║
-║  IEC 61508 (Functional Safety)                               ║
-║  ISO/IEC 27037 (Evidence Handling)                           ║
-╚══════════════════════════════════════════════════════════════╝
-```
+### Intended function
+
+A proposed, physically independent means of removing power from a specifically defined AI-compute load following a validated safety demand. The safe state, controlled load, upstream/downstream boundaries, and interaction with UPS, cooling, networking, storage, and life-safety systems have not yet been specified or validated.
+
+### Owner-supplied conceptual signal path
+
+`12V supply → pulse/control stage → human-presence control → tamper input → opto-isolated stage → power switching element`
+
+This is a conceptual block sequence only. It is **not a schematic** and does not establish that loss of any particular signal reliably opens the power path.
+
+### Candidate components — unverified
+
+| Candidate named in source material | Proposed role | Verification status |
+|---|---|---|
+| Mean Well IRM-20 series | Isolated supply | Part variant, ratings, suitability NOT VERIFIED |
+| LM2596 family | DC conversion | Design suitability NOT VERIFIED |
+| HCPL-817 family | Opto-isolation | Isolation and safety suitability NOT VERIFIED |
+| Omron G9TA-RZ02 | Power switching | Load, fault, coordination and safety ratings NOT VERIFIED |
+| 74HC14 family | Logic | Safety architecture suitability NOT VERIFIED |
+| Yageo 1 MΩ resistors | Bias components | Circuit role NOT VERIFIED |
+| TDK 100 nF capacitors | Bypass components | Circuit role NOT VERIFIED |
+| Omron D2HW-C203M | Human-presence input | Force/motion sensing capability NOT VERIFIED |
+| 3M 7380 | Tamper-evident seal | System tamper-detection behavior NOT VERIFIED |
+| Soberton SM2-20064SA | Audio component | Recording/privacy/security design NOT VERIFIED |
+| Grayhill 120-8440 | Key-switch candidate | Multi-person/time-sequence enforcement NOT VERIFIED |
+
+No BOM line is a procurement recommendation. Confirm exact manufacturer datasheets, lifecycle status, ratings, approved substitutions, and safety suitability before any design decision.
+
+### Failure behavior
+
+The Rev 1.0 statement “all failures → power off” and the assertion “software attack — no path exists” are **unproven design claims**. Fail-safe behavior must be defined per fault, operating mode, load, and safety function, then demonstrated through documented fault analysis and independent tests.
 
 ---
 
-## PRINTING INSTRUCTIONS
+## SIDE B — OPERATIONAL GOVERNANCE REFERENCE
 
-**For Pocket Card (4×6 inch):**
-1. Print this page on cardstock (110lb/200gsm minimum)
-2. Print double-sided: Side A on front, Side B on back
-3. Laminate (optional, for durability)
-4. Trim to 4×6 inch if needed
-5. Fold in half for wallet carry, or leave flat for desk reference
+### Metrics and integrity level
 
-**For Wallet Card (3.5×2 inch - business card size):**
-1. Scale down to 60% when printing
-2. Same double-sided approach
-3. Fits standard wallet sleeves
+The source card reports:
 
-**For Wall Mount:**
-1. Print at 200% on 8.5×11 inch paper
-2. Laminate
-3. Mount near YUVA-9V unit with Command strips
+- Hardware unsafe failure rate: `1.3×10⁻⁸/hour`
+- Human unsafe failure rate: `3.6×10⁻⁶/hour`
+- Combined MTBF: approximately `31,600 hours`
+- Estimated SIL 2
 
----
+**Status for every value above: UNVERIFIED.** No traceable reliability dataset, FMEDA, fault tree, common-cause analysis, demand model, diagnostic-coverage calculation, proof-test interval, systematic-capability evidence, or independent IEC 61508 assessment is present in the reviewed repository materials. Do not publish these as achieved or estimated safety performance without a reproducible safety case.
 
-## CHAIN-OF-CUSTODY DECLARATION (Condensed)
+### Reset and re-energization
 
-**For Legal Record (back of card or separate sheet):**
+The Rev 1.0 material proposes three custodians, time-separated key actions, force-and-motion presence detection, tamper-seal destruction, a dark period, voice recording, and a physical tag.
 
-> At all times relevant, control over the system's energization state was governed exclusively by a physically isolated, fail-closed interlock whose actuation, reset, and continued enablement required the contemporaneous, time-separated participation of three distinct human custodians, the destruction of a serialized tamper seal producing irrecoverable physical evidence, continuous human presence verified by force-and-motion dead-man mechanisms, and the successful completion of a mechanically enforced reset sequence that leaves permanent, auditable artifacts; no software, firmware, network command, credential, or administrative privilege—whether root, supervisory, or otherwise—possessed the capability to inhibit, delay, mask, reverse, or override a kill event or to restore power absent compliance with this physical ritual, and any deviation, omission, or tampering necessarily resulted in immediate power removal and the creation of visible, logged, and non-erasable evidence, such that any assertion of unauthorized operation, covert reset, or software-based circumvention is inconsistent with the system's design, operation, and recorded physical facts.
+These are **proposed requirements only**. Mechanical enforcement, independence, anti-collusion properties, accessibility, coercion resistance, evidence retention, and safe restart conditions are NOT TESTED. No reset or restart procedure is authorized by this card. Any future re-energization process must be defined by the approved safety case and site-specific operating authority.
 
-**Signature Lines (for court exhibits):**
+### Emergency response boundary
 
-CUSTODIAN A: _____________________ DATE: _________  
-CUSTODIAN B: _____________________ DATE: _________  
-CUSTODIAN C: _____________________ DATE: _________  
-WITNESS: _________________________ DATE: _________
+- Use the facility's approved emergency and electrical-safety procedures.
+- Only qualified, authorized personnel may operate upstream electrical isolation.
+- Do not disconnect or disable life-safety, medical, fire protection, environmental-control, or other critical loads.
+- The exact AI-compute load and all shared dependencies must be identified before a physical isolation design is considered.
+- A software signal may request a shutdown only if a future validated interface explicitly permits it; software must never veto a physical safety demand or restore power.
 
----
+### Standards and legal references
 
-## QR CODE (Optional)
+The source material names UNC-AI-2026 Optional Protocol III, NIST SP 800-53 PE-10, IEC 61508, ISO/IEC 27037, and UL 508A. These references are **not evidence of applicability, conformity, certification, endorsement, or legal approval**. Each reference requires independent standards and jurisdictional review against the final design and deployment context.
 
-**Generate QR code linking to:**
-- Full specification: https://github.com/yuva9v/spec
-- Training videos: https://training.yuva9v.org
-- Incident reporting: https://report.yuva9v.org
-- UN-AIOEA registry: https://registry.un-aioea.org/yuva9v
+### Evidence handling
 
-**Placement:** Bottom corner of Side B
+A photograph, recording, broken seal, signature, copper tag, or local log may be an evidence artifact, but none alone proves event completeness, authenticity, trusted time, non-repudiation, admissibility, or tamper resistance. Preserve originals, record provenance and custody transfers, document gaps, and obtain independent review under the applicable evidence-handling process.
+
+**Do not use the Rev 1.0 chain-of-custody paragraph as a factual declaration.** It asserts physical and legal properties that have not been demonstrated. Use a contemporaneous incident record that distinguishes observed facts, witness statements, device telemetry, unknowns, and conclusions.
 
 ---
 
-**Card Version:** 1.0  
-**Last Updated:** 2026-02-05  
-**Serial:** [Unit-specific serial number to be added]
+## RELEASE GATE
 
----
+| Gate | Required evidence | Current status |
+|---|---|---|
+| Requirements and hazard definition | Approved safety requirements and defined safe state | NOT PROVIDED |
+| Electrical design | Reviewed schematic, load study, protection and coordination analysis | NOT PROVIDED |
+| Component validation | Exact part datasheets and suitability review | NOT PROVIDED |
+| Safety analysis | FMEA/FMEDA, fault tree, common-cause and misuse analysis | NOT PROVIDED |
+| Prototype verification | Controlled fault-injection and environmental test reports | NOT RUN |
+| Independence | Demonstrated separation from software, network and ordinary administration | NOT RUN |
+| Functional-safety assessment | Independent competent assessment against applicable standard | NOT PROVIDED |
+| Deployment authorization | Explicit site-owner approval after all prior gates | NOT AUTHORIZED |
 
-**No fat. No theater. Just facts that survive metal, time, and scrutiny.**
+**Current disposition: DOCUMENTED CONCEPT ONLY. No construction, energization, operational reliance, certification, or deployment is authorized.**
+
+For detailed limitations and the software interface boundary, see [YUVA-9V assurance boundary](safety/YUVA-9V-ASSURANCE-BOUNDARY.md) and [YUVA-9V claims review](safety/YUVA-9V-CLAIMS-REVIEW.md).
