@@ -1,3 +1,5 @@
+[![ISO-UNC-AI/Validate.yml](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/validate.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/validate.yml)
+ [![Node.js CI](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/node.js.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/node.js.yml) [![Repository Watchdog](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/repository-watchdog.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/repository-watchdog.yml) [![SCAR — Sovereign Compliance Audit Record](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/SCAR.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/SCAR.yml) [![Pylint](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/pylint.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/pylint.yml) [![Python package](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/python-package.yml/badge.svg)](https://github.com/AppelJr/ISO-UNC-AI/actions/workflows/python-package.yml) 
 # AI System Validator
 
 ISO/UNC-AI governance and evidence-validation research project.
@@ -29,7 +31,7 @@ The validator's source, workflows, documentation, and evidence must be assessed 
 
 ## Evidence and assurance boundary
 
-The inspected SCAR verifier uses canonical JSON and SHA-256 record hashes with predecessor links. Its source explicitly limits the verifier's claims: it does not itself establish ML-DSA/PQC signature validity, hardware attestation, remote-feed authenticity, or immutable storage. Those require separately configured trust anchors, verifier backends, and independent evidence.
+The inspected SCAR verifier predates the accepted BLAKE3 application-chain policy and is not conformant with the current Sovereignty hash boundary. Do not use that legacy verifier for new application-ledger writes or claim BLAKE3 runtime conformance until the implementation has been migrated and independently tested. New application SCAR chains must use the versioned BLAKE3 profile. The verifier also does not itself establish ML-DSA/PQC signature validity, hardware attestation, remote-feed authenticity, or immutable storage. Those require separately configured trust anchors, verifier backends, and independent evidence.
 
 No ISO, IEC, NIST, IEEE, CSA STAR, FedRAMP, DoD, UN, or other certification is claimed by this README. Compliance status must be supported by the relevant authority's assessment and primary evidence.
 
@@ -143,6 +145,8 @@ Contributions, audits, and corrections are not only welcome — they’re requir
 
 A December 2026 iSH recovery session recorded a device-side Ed25519 evidence chain. The captured terminal evidence includes successful OpenSSH verification of the `scar-event.json` signature for signer `Derek` under namespace `scar`, plus a tamper test that rejected a modified event. The event and attribution receipt signatures were reported verified in the recovery session. The owner reports that final-seal signature verification was also executed earlier in shell history; the supplied final-seal excerpt captures the SHA3-512 digests and final status output, but not the verifier's `Good "scar" signature` line itself.
 
+The following SHA3-512 values are preserved exactly as historical digests of the named final-seal artifacts. They are artifact digests—not SCAR/application-chain hashes, not SHA-256 workflow-file digests, and not replacements for the BLAKE3 application-chain profile. Do not rewrite or relabel them during BLAKE3 chain migration.
+
 Final-seal manifest SHA3-512:
 
 ```text
@@ -157,3 +161,26 @@ cb85d1540363e30d1fb693a839d0b0995a054ae3abdf5166d79c962107d54633fef1e7b6c79c43f4
 
 The recovery dump reports `operations.jsonl` as 21 valid JSON records, including the owner-requested shell-recovery event. These device-side signatures and digests establish evidence for the named artifacts only. They do **not** by themselves prove that this repository's runtime emits signed SCAR records, that a remote/Merkle anchor exists, or that the separate recovery delivery archive was completed. Preserve those distinctions in repository-specific implementation and release claims. The device recovery record also reports `commands.history` absent at its configured path and `scarlog.sh` not persisted; those remain open recovery-tooling items.
 Proposals should include the exact requirement, source revision, implementation scope, tests, expected and actual results, evidence references, limitations, and authorization boundary. Do not represent proposed treaty language as an existing legal obligation.
+
+
+## SEA-DE — iSH Device Edition
+
+The initial SEA-DE Rust foundation is in [sea-de/](sea-de/), with the device contract in [docs/SEA-DE-ISH-DEVICE-EDITION.md](docs/SEA-DE-ISH-DEVICE-EDITION.md). It is scoped to a supervisor-managed direct child inside iSH. The operator can enter `quarantine` to terminate that child; later starts for the subject are denied by a separate validator executable after it verifies the BLAKE3 SCAR chain.
+
+This is not device-wide iOS control, hostile same-UID process isolation, provider shutdown, or a global kill switch. The executable accepts only the `personal_owner` access domain. Organization/protected-infrastructure authority, Keycloak integration, recovery/unquarantine, TPM/Secure Enclave attestation, and global shutdown are not implemented. Local authorization is explicitly recorded as unverified operator assertion. Unknown memory/network/file-change observations are recorded as null, not falsely asserted as false. SCAR uses append, writer exclusion, file and directory `sync_all`; this is not WORM or rollback-proof storage.
+
+The four access domains are scope labels, not authority grants. Regulatory profiles constrain policy and never confer authority. Existing Sovereignty-AI-Gate, Sovereignty One Core, Risk Engine, SCAR, and human-owner boundaries remain authoritative. See the SEA-DE contract for exact limitations and test scope.
+
+
+## PENGUIN-49 package — 2026-12-28
+
+The PENGUIN-49 v1.0.0 implementation is maintained as application code rather than inside `docs/`:
+
+- Python package: `penguin49/`; install with `python -m pip install -e .`.
+- Python tests: `tests/test_penguin49.py`.
+- Rust crate: `rust/penguin49-ledger/`.
+- User-facing package instructions: [PENGUIN-49 documentation](docs/README.md).
+
+The package-placement correction moved the Python sources, tests, and Rust crate into their respective source locations, removed all six tracked `docs/*.cpython-313.pyc` artifacts, and added repository ignore rules for Python bytecode and local build artifacts. The historical source-drop commit remains in Git history.
+
+**Verification status for commit `7d8c498303ccd7d31d3e21dae7806fee5868b8be`:** repository tree update confirmed on `main`; automated tests and runtime execution are pending the resulting GitHub Actions runs. This README does not claim a Python or Rust runtime PASS.

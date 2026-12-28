@@ -65,7 +65,11 @@ The source card reports:
 
 The Rev 1.0 material proposes three custodians, time-separated key actions, force-and-motion presence detection, tamper-seal destruction, a dark period, voice recording, and a physical tag.
 
-These are **proposed requirements only**. Mechanical enforcement, independence, anti-collusion properties, accessibility, coercion resistance, evidence retention, and safe restart conditions are NOT TESTED. No reset or restart procedure is authorized by this card. Any future re-energization process must be defined by the approved safety case and site-specific operating authority.
+**Generate QR code linking to:**
+- Full specification:
+- Training 
+- UN-AIOEA registry: 
+https://github.com/AppelJr/ISO-UNC-AI/blob/main/docs/YUVA-9V_Reference_Card.md
 
 ### Emergency response boundary
 
